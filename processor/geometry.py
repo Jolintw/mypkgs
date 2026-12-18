@@ -102,6 +102,33 @@ def vector_by_angle_length(angle, length, angle_unit = "radius", angle_type = "m
         angle = np.pi/2 - angle
     return length * np.cos(angle), length * np.sin(angle)
 
+def create_rectangle(x, y, angle, parallel_lim, normal_lim, angle_unit, angle_type):
+    """_summary_
+
+    Args:
+        x (float): originate
+        y (float): originate
+        angle (float): direction
+        parallel_lim (list): [lim0, lim1]
+        normal_lim (list): [lim0, lim1]
+        angle_unit (str): "met"
+        angle_type (str): "deg", "degree"
+
+    Returns:
+        list, list: para[0] + norm[0], para[0] + norm[1], para[1] + norm[0], para[1] + norm[1]
+    """
+    if angle_unit in ["deg", "degree"]:
+        angle = angle / 180 * np.pi
+    if angle_type == "met":
+        angle = np.pi/2 - angle
+    x0, y0 = newpoint_by_angle_length((x, y), angle, parallel_lim[0])
+    x1, y1 = newpoint_by_angle_length((x0, y0), angle, (parallel_lim[1]-parallel_lim[0]))
+    x0_l, y0_l = newpoint_by_angle_length((x0, y0), angle-np.pi/2, normal_lim[0])
+    x1_l, y1_l = newpoint_by_angle_length((x1, y1), angle-np.pi/2, normal_lim[0])
+    x0_r, y0_r = newpoint_by_angle_length((x0, y0), angle-np.pi/2, normal_lim[1])
+    x1_r, y1_r = newpoint_by_angle_length((x1, y1), angle-np.pi/2, normal_lim[1])
+    return [x0_l, x0_r, x1_l, x1_r], [y0_l, y0_r, y1_l, y1_r]
+
 class Quadrilaterals:
     def __init__(self, pointlist):
         lines = []
